@@ -3,6 +3,7 @@ package com.techblog.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.techblog.config.BizException;
+import com.techblog.config.RoleConstant;
 import com.techblog.dto.ArticleRequest;
 import com.techblog.entity.BlogArticle;
 import com.techblog.entity.BlogArticleTag;
@@ -90,7 +91,7 @@ public class ArticleService {
     public BlogArticle update(Long id, ArticleRequest req, Long userId, Integer role) {
         BlogArticle article = articleMapper.selectById(id);
         if (article == null) throw new BizException("文章不存在");
-        if (!article.getAuthorId().equals(userId) && !Integer.valueOf(1).equals(role)) {
+        if (!article.getAuthorId().equals(userId) && !RoleConstant.isAdmin(role)) {
             throw new BizException(403, "无权修改此文章");
         }
         article.setCategoryId(req.getCategoryId());
@@ -108,7 +109,7 @@ public class ArticleService {
     public void delete(Long id, Long userId, Integer role) {
         BlogArticle article = articleMapper.selectById(id);
         if (article == null) throw new BizException("文章不存在");
-        if (!article.getAuthorId().equals(userId) && !Integer.valueOf(1).equals(role)) {
+        if (!article.getAuthorId().equals(userId) && !RoleConstant.isAdmin(role)) {
             throw new BizException(403, "无权删除此文章");
         }
         // delete comments first (foreign key constraint)

@@ -1,10 +1,10 @@
 package com.techblog.controller;
 
 import com.techblog.config.OpLog;
+import com.techblog.config.RequireAdmin;
 import com.techblog.dto.R;
 import com.techblog.entity.BlogTag;
 import com.techblog.service.TagService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -21,19 +21,17 @@ public class TagController {
         return R.ok(tagService.list());
     }
 
+    @RequireAdmin
     @OpLog("创建标签")
     @PostMapping
-    public R<?> create(@Valid @RequestBody BlogTag tag, HttpServletRequest request) {
-        Integer role = (Integer) request.getAttribute("role");
-        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
+    public R<?> create(@Valid @RequestBody BlogTag tag) {
         return R.ok(tagService.create(tag));
     }
 
+    @RequireAdmin
     @OpLog("删除标签")
     @DeleteMapping("/{id}")
-    public R<?> delete(@PathVariable Long id, HttpServletRequest request) {
-        Integer role = (Integer) request.getAttribute("role");
-        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
+    public R<?> delete(@PathVariable Long id) {
         tagService.delete(id);
         return R.ok();
     }
