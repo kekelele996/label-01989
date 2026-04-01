@@ -1,10 +1,10 @@
 package com.techblog.controller;
 
+import com.techblog.common.UserContext;
 import com.techblog.config.OpLog;
 import com.techblog.dto.ArticleRequest;
 import com.techblog.dto.R;
 import com.techblog.service.ArticleService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -33,25 +33,20 @@ public class ArticleController {
 
     @OpLog("创建文章")
     @PostMapping
-    public R<?> create(@Valid @RequestBody ArticleRequest req, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        return R.ok(articleService.create(req, userId));
+    public R<?> create(@Valid @RequestBody ArticleRequest req) {
+        return R.ok(articleService.create(req, UserContext.getUserId()));
     }
 
     @OpLog("更新文章")
     @PutMapping("/{id}")
-    public R<?> update(@PathVariable Long id, @Valid @RequestBody ArticleRequest req, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        Integer role = (Integer) request.getAttribute("role");
-        return R.ok(articleService.update(id, req, userId, role));
+    public R<?> update(@PathVariable Long id, @Valid @RequestBody ArticleRequest req) {
+        return R.ok(articleService.update(id, req, UserContext.getUserId(), UserContext.getRole()));
     }
 
     @OpLog("删除文章")
     @DeleteMapping("/{id}")
-    public R<?> delete(@PathVariable Long id, HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        Integer role = (Integer) request.getAttribute("role");
-        articleService.delete(id, userId, role);
+    public R<?> delete(@PathVariable Long id) {
+        articleService.delete(id, UserContext.getUserId(), UserContext.getRole());
         return R.ok();
     }
 }

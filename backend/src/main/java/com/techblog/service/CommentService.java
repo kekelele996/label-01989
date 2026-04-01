@@ -2,6 +2,7 @@ package com.techblog.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.techblog.common.RoleConstant;
 import com.techblog.config.BizException;
 import com.techblog.entity.BlogArticle;
 import com.techblog.entity.BlogComment;
@@ -75,22 +76,18 @@ public class CommentService {
     public void delete(Long id, Long userId, Integer role) {
         BlogComment comment = commentMapper.selectById(id);
         if (comment == null) throw new BizException("评论不存在");
-        if (!comment.getUserId().equals(userId) && role != 1) {
+        if (!comment.getUserId().equals(userId) && !RoleConstant.isAdmin(role)) {
             throw new BizException(403, "无权删除此评论");
         }
         commentMapper.deleteById(id);
         log.info("Comment deleted: {}", id);
     }
+
     public void updateStatus(Long id, Integer status, Integer role) {
-        if (!Integer.valueOf(1).equals(role)) {
-            throw new BizException(403, "仅管理员可操作");
-        }
         BlogComment comment = commentMapper.selectById(id);
         if (comment == null) throw new BizException("评论不存在");
         comment.setStatus(status);
         commentMapper.updateById(comment);
         log.info("Comment {} status updated to {}", id, status);
     }
-
-
 }
