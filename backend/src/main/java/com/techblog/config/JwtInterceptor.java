@@ -44,8 +44,11 @@ public class JwtInterceptor implements HandlerInterceptor {
         try {
             token = token.substring(7);
             var claims = jwtUtil.parseToken(token);
-            request.setAttribute("userId", Long.parseLong(claims.getSubject()));
-            request.setAttribute("role", claims.get("role", Integer.class));
+            Long userId = Long.parseLong(claims.getSubject());
+            Integer role = claims.get("role", Integer.class);
+            request.setAttribute("userId", userId);
+            request.setAttribute("role", role);
+            UserContext.set(userId, role);
             return true;
         } catch (Exception e) {
             response.setStatus(401);
@@ -53,5 +56,10 @@ public class JwtInterceptor implements HandlerInterceptor {
             response.getWriter().write("{\"code\":401,\"message\":\"Token无效或已过期\"}");
             return false;
         }
+    }
+
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+        UserContext.clear();
     }
 }
