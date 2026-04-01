@@ -1,11 +1,13 @@
 package com.techblog.controller;
 
+import com.techblog.config.BizException;
 import com.techblog.config.OpLog;
+import com.techblog.config.RequireAdmin;
+import com.techblog.config.UserContext;
 import com.techblog.dto.LoginRequest;
 import com.techblog.dto.R;
 import com.techblog.dto.RegisterRequest;
 import com.techblog.service.AuthService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -28,59 +30,48 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public R<?> me(HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
+    public R<?> me() {
+        Long userId = UserContext.getUserId();
         return R.ok(authService.getMe(userId));
     }
 
-    // ========== Admin: User Management ==========
-
+    @RequireAdmin
     @GetMapping("/users")
-    public R<?> listUsers(HttpServletRequest request,
-                          @RequestParam(defaultValue = "1") int page,
+    public R<?> listUsers(@RequestParam(defaultValue = "1") int page,
                           @RequestParam(defaultValue = "20") int size) {
-        Integer role = (Integer) request.getAttribute("role");
-        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
         return R.ok(authService.listUsers(page, size));
     }
 
+    @RequireAdmin
     @OpLog("更新用户角色")
     @PutMapping("/users/{id}/role")
-    public R<?> updateRole(@PathVariable Long id, @RequestBody java.util.Map<String, Integer> body,
-                           HttpServletRequest request) {
-        Integer role = (Integer) request.getAttribute("role");
-        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
+    public R<?> updateRole(@PathVariable Long id, @RequestBody java.util.Map<String, Integer> body) {
         authService.updateRole(id, body.get("role"));
         return R.ok();
     }
 
+    @RequireAdmin
     @OpLog("禁用/启用用户")
     @PutMapping("/users/{id}/status")
-    public R<?> updateStatus(@PathVariable Long id, @RequestBody java.util.Map<String, Integer> body,
-                             HttpServletRequest request) {
-        Integer role = (Integer) request.getAttribute("role");
-        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
+    public R<?> updateStatus(@PathVariable Long id, @RequestBody java.util.Map<String, Integer> body) {
         authService.updateStatus(id, body.get("status"));
         return R.ok();
     }
 
+    @RequireAdmin
     @OpLog("删除用户")
     @DeleteMapping("/users/{id}")
-    public R<?> deleteUser(@PathVariable Long id, HttpServletRequest request) {
-        Long currentUserId = (Long) request.getAttribute("userId");
-        Integer role = (Integer) request.getAttribute("role");
-        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
-        if (id.equals(currentUserId)) throw new com.techblog.config.BizException("不能删除自己");
+    public R<?> deleteUser(@PathVariable Long id) {
+        Long currentUserId = UserContext.getUserId();
+        if (id.equals(currentUserId)) throw new BizException("不能删除自己");
         authService.deleteUser(id);
         return R.ok();
     }
 
+    @RequireAdmin
     @OpLog("编辑用户信息")
     @PutMapping("/users/{id}")
-    public R<?> updateUser(@PathVariable Long id, @RequestBody java.util.Map<String, String> body,
-                           HttpServletRequest request) {
-        Integer role = (Integer) request.getAttribute("role");
-        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
+    public R<?> updateUser(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
         authService.updateUser(id, body.get("nickname"), body.get("email"));
         return R.ok();
     }
